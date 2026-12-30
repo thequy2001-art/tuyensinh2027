@@ -1,5 +1,13 @@
 const $$ = (s, g = document) => [...g.querySelectorAll(s)];
 const boDau = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+// Kê khai nhập học: chọn tỉnh thì hiện đúng xã, phường của tỉnh đó
+const ly = document.getElementById("lyLich");
+if (ly) fetch(ly.dataset.diaChi).then((r) => r.json()).then(({ tinh }) => {
+  $$(".diachi", ly).forEach((o) => { const t = o.querySelector("select[name$=_tinh]"), x = o.querySelector("select[name$=_xa]"), ve = (chon) => { const d = tinh.find((y) => y[0] === t.value); x.replaceChildren(new Option(d ? "Chọn xã, phường" : "Chọn tỉnh trước", ""), ...(d ? d[2].slice().sort((a, b) => a[1].localeCompare(b[1], "vi")).map(([k, n]) => new Option(n, k)) : [])); x.value = chon || ""; if (x.selectedIndex < 0) x.selectedIndex = 0; }; ve(x.dataset.chon); t.addEventListener("change", () => ve("")); });
+  const g = document.getElementById("oGiong"), an = () => { ly.querySelector('.diachi[data-p="o"]').hidden = g.checked; }; g.addEventListener("change", an); an();
+}).catch(() => {});
+$$("[data-tu-gui]").forEach((o) => o.addEventListener("change", () => { if (!o.files.length) return; const l = o.closest("label"); l.classList.add("dang"); l.querySelector("span").textContent = "Đang tải lên, bạn chờ một chút"; o.form.submit(); }));
+$$("[data-chep]").forEach((n) => n.addEventListener("click", async () => { try { await navigator.clipboard.writeText(n.dataset.chep); n.textContent = "Đã chép"; } catch { n.textContent = "Chưa chép được, hãy giữ để chọn"; } }));
 $$("[data-in]").forEach((n) => n.addEventListener("click", () => print()));
 // Menu trên điện thoại
 $$(".mo").forEach((n) => n.addEventListener("click", () => n.setAttribute("aria-expanded", document.getElementById("menu").classList.toggle("ra"))));
