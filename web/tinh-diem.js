@@ -31,7 +31,7 @@ function tinhDiem(dl, v) {
 
 const fd = $("thuDiem");
 if (fd) {
-  const dl = JSON.parse($("duLieu").textContent), NK = { M: dl.toHop.M01.slice(1), N: dl.toHop.N00.slice(1) };
+  const dl = JSON.parse($("duLieu").textContent), nangKhieu = (c) => (dl.toHop[Object.keys(dl.toHop).sort().find((k) => k[0] === c)] || []).slice(1), NK = { M: nangKhieu("M"), N: nangKhieu("N") };
   const qs = new URLSearchParams(location.search);
   if (qs.get("cc")) { if (qs.get("mon") === "p") { $("m2").value = "Tiếng Pháp"; $("d2").value = qs.get("cc").replace(".", ","); } else { $("cc").value = qs.get("cc"); $("them").open = true; } }
   const ve = () => {
