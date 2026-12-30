@@ -1,5 +1,6 @@
 const $$ = (s, g = document) => [...g.querySelectorAll(s)];
 const boDau = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+$$("[data-in]").forEach((n) => n.addEventListener("click", () => print()));
 // Menu trên điện thoại
 $$(".mo").forEach((n) => n.addEventListener("click", () => n.setAttribute("aria-expanded", document.getElementById("menu").classList.toggle("ra"))));
 // Lọc nhóm ngành ở trang chủ
