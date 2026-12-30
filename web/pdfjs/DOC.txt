@@ -1,0 +1,2 @@
+PDF.js 6.5.438 (Mozilla, giấy phép Apache 2.0), bản legacy. Chép từ gói npm pdfjs-dist, đổi đuôi .mjs thành .js để mọi máy chủ gửi đúng kiểu tệp.
+Nâng cấp: tải gói mới, chép đè pdf.min.mjs, pdf.worker.min.mjs, standard_fonts, wasm/*_nowasm_fallback.js.
