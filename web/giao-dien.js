@@ -42,16 +42,16 @@ if (document.body.dataset.tinh) {
     let b = f.querySelector(".xem-thu"); if (!b) { b = document.createElement("p"); b.className = "xem-thu ok"; b.setAttribute("role", "status"); f.append(b); }
     b.textContent = "Bản chạy thử chưa nhận câu hỏi trực tuyến. Bạn cần hỏi ngay thì gọi hotline 0823.476.555.";
   }, true);
-  const the = $$(".ng[data-tim]");
+  const the = $$(".ngs [data-tim]");
   if (the.length) {
     const q = boDau(dien("q")), th = dien("to_hop"), pt = dien("phuong_thuc");
     if (q || th || pt) {
       let co = 0;
       the.forEach((a) => { const h = a.dataset.tim.includes(q) && (!th || a.dataset.th.split(" ").includes(th)) && (!pt || a.dataset.pt.split(" ").includes(pt)); a.parentElement.hidden = !h; co += h; });
       $$(".ngs .moi").forEach((m) => { m.parentElement.hidden = true; });
-      $$(".lv").forEach((v) => { const n = $$("li:not([hidden])", v).length; v.hidden = !n; v.querySelector("h2 small").textContent = n + " ngành"; });
+      $$(".lv").forEach((v) => { const n = $$(".ngs > li:not([hidden])", v).length; v.hidden = !n; v.querySelector("h2 small").textContent = n + " ngành"; });
       $$(".truot").forEach((t) => { t.hidden = true; });
-      document.getElementById("demNganh").textContent = co ? `Có ${co} trên ${the.length} ngành. Chỉ tiêu là dự kiến.` : "Không có ngành nào khớp. Bạn thử bỏ bớt điều kiện lọc.";
+      document.getElementById("demNganh").textContent = co ? `Có ${co} trên ${the.length} ngành. Chỉ tiêu năm nay là dự kiến.` : "Không có ngành nào khớp. Bạn thử bỏ bớt điều kiện lọc.";
     }
   }
   const kq = document.getElementById("ketQua"), tu = kq && dien("q");
