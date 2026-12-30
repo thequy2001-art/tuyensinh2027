@@ -31,5 +31,37 @@ $$("form").forEach((f) => f.addEventListener("submit", (e) => {
   if (f.method === "post") setTimeout(() => $$("button", f).forEach((b) => { b.disabled = true; }));
 }));
 addEventListener("pageshow", () => $$("form button").forEach((b) => { b.disabled = false; }));
-// Bản xem tĩnh trên GitHub Pages: không có máy chủ nên biểu mẫu chỉ để xem
-if (document.body.dataset.tinh) document.addEventListener("submit", (e) => { e.preventDefault(); e.stopImmediatePropagation(); const f = e.target, b = f.querySelector(".xem-thu") || f.appendChild(Object.assign(document.createElement("p"), { className: "xem-thu ok" })); b.setAttribute("role", "status"); b.textContent = "Đây là bản xem giao diện. Phần này hoạt động khi chạy trên máy chủ."; }, true);
+// Bản tĩnh trên GitHub Pages: không có máy chủ nên tìm, lọc, so sánh chạy ngay trên máy người xem
+if (document.body.dataset.tinh) {
+  const goc = document.querySelector('script[src*="giao-dien.js"]').getAttribute("src").replace(/giao-dien\.js.*/, "");
+  const qs = new URLSearchParams(location.search), dien = (t) => { const o = document.getElementById("o-" + t); if (o && qs.get(t)) o.value = qs.get(t); return (qs.get(t) || "").trim(); };
+  document.addEventListener("submit", (e) => {
+    const f = e.target, s = document.getElementById("o-nganh");
+    if (f.method === "get") { if (s && f.contains(s)) { e.preventDefault(); location.href = goc + "so-sanh/" + (s.value ? s.value + "/" : "") + "index.html"; } return; }
+    e.preventDefault(); e.stopImmediatePropagation();
+    let b = f.querySelector(".xem-thu"); if (!b) { b = document.createElement("p"); b.className = "xem-thu ok"; b.setAttribute("role", "status"); f.append(b); }
+    b.textContent = "Bản chạy thử chưa nhận câu hỏi trực tuyến. Bạn cần hỏi ngay thì gọi hotline 0823.476.555.";
+  }, true);
+  const the = $$(".ng[data-tim]");
+  if (the.length) {
+    const q = boDau(dien("q")), th = dien("to_hop"), pt = dien("phuong_thuc");
+    if (q || th || pt) {
+      let co = 0;
+      the.forEach((a) => { const h = a.dataset.tim.includes(q) && (!th || a.dataset.th.split(" ").includes(th)) && (!pt || a.dataset.pt.split(" ").includes(pt)); a.parentElement.hidden = !h; co += h; });
+      $$(".ngs .moi").forEach((m) => { m.parentElement.hidden = true; });
+      $$(".lv").forEach((v) => { const n = $$("li:not([hidden])", v).length; v.hidden = !n; v.querySelector("h2 small").textContent = n + " ngành"; });
+      $$(".truot").forEach((t) => { t.hidden = true; });
+      document.getElementById("demNganh").textContent = co ? `Có ${co} trên ${the.length} ngành. Chỉ tiêu là dự kiến.` : "Không có ngành nào khớp. Bạn thử bỏ bớt điều kiện lọc.";
+    }
+  }
+  const kq = document.getElementById("ketQua"), tu = kq && dien("q");
+  if (tu) fetch(goc + "tim-kiem.json").then((r) => r.json()).then((ds) => {
+    const k = boDau(tu), hop = ds.filter((d) => boDau(d[1] + " " + d[2]).includes(k)), tao = (t, c, g) => { const e = document.createElement(t); if (c) e.textContent = c; g.append(e); return e; };
+    tao("p", `${hop.length} kết quả cho "${tu}".`, kq).className = "gc";
+    for (const loai of ["Ngành", "Hỏi đáp", "Văn bản"]) {
+      const l = hop.filter((d) => d[0] === loai); if (!l.length) continue; tao("h2", loai, kq);
+      if (loai === "Hỏi đáp") l.forEach((d) => { const x = tao("details", "", kq); x.className = "hd"; tao("summary", d[1], x); tao("p", d[2], x); });
+      else { const u = tao("ul", "", kq); u.className = "ds"; l.forEach((d) => { const li = tao("li", "", u), a = tao("a", "", li); a.href = goc + d[3]; tao("b", d[1], a); tao("small", d[2], li); }); }
+    }
+  });
+}
