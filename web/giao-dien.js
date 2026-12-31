@@ -1,5 +1,7 @@
 const $$ = (s, g = document) => [...g.querySelectorAll(s)];
 const boDau = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+// Mã xét tuyển kiểu cũ có số 6 hoặc 7 ở đầu: 6140209S01 cũng tìm ra 140209S01
+const boMaCu = (s) => s.replace(/^[67](?=\d{6}(s\d{2})?$)/, "");
 // Kê khai nhập học: chọn tỉnh thì hiện đúng xã, phường của tỉnh đó
 const ly = document.getElementById("lyLich");
 if (ly) fetch(ly.dataset.diaChi).then((r) => r.json()).then(({ tinh }) => {
@@ -57,7 +59,7 @@ if (document.body.dataset.tinh) {
   }, true);
   const the = $$(".ngs [data-tim]");
   if (the.length) {
-    const q = boDau(dien("q")), th = dien("to_hop"), pt = dien("phuong_thuc");
+    const q = boMaCu(boDau(dien("q"))), th = dien("to_hop"), pt = dien("phuong_thuc");
     if (q || th || pt) {
       let co = 0;
       the.forEach((a) => { const h = a.dataset.tim.includes(q) && (!th || a.dataset.th.split(" ").includes(th)) && (!pt || a.dataset.pt.split(" ").includes(pt)); a.parentElement.hidden = !h; co += h; });
@@ -69,7 +71,7 @@ if (document.body.dataset.tinh) {
   }
   const kq = document.getElementById("ketQua"), tu = kq && dien("q");
   if (tu) fetch(goc + "tim-kiem.json").then((r) => r.json()).then((ds) => {
-    const k = boDau(tu), hop = ds.filter((d) => boDau(d[1] + " " + d[2]).includes(k)), tao = (t, c, g) => { const e = document.createElement(t); if (c) e.textContent = c; g.append(e); return e; };
+    const k = boMaCu(boDau(tu)), hop = ds.filter((d) => boDau(d[1] + " " + d[2]).includes(k)), tao = (t, c, g) => { const e = document.createElement(t); if (c) e.textContent = c; g.append(e); return e; };
     tao("p", `${hop.length} kết quả cho "${tu}".`, kq).className = "gc";
     for (const loai of ["Ngành", "Hỏi đáp", "Văn bản"]) {
       const l = hop.filter((d) => d[0] === loai); if (!l.length) continue; tao("h2", loai, kq);
