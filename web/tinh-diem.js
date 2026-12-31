@@ -15,7 +15,7 @@ function tinhDiem(dl, v) {
     // Tổ hợp có tổng cao nhất trong các tổ hợp đủ điểm
     const t = n.pt[v.pt].map((c) => dl.toHop[c].every((m) => m in v.mon) ? { c, tong: dl.toHop[c].reduce((s, m) => s + v.mon[m], 0) } : null).filter(Boolean).sort((a, b) => b.tong - a.tong)[0];
     if (!t) return [];
-    const cong = Math.min(v.cong, 30 - t.tong), coCong = Math.min(30, t.tong + v.cong), ut = uuTien(coCong, v.uuTien);
+    const mucCong = Math.min(dl.cong, v.cong + (n.congThem ? v.congThem || 0 : 0)), cong = Math.min(mucCong, 30 - t.tong), coCong = Math.min(30, t.tong + mucCong), ut = uuTien(coCong, v.uuTien);
     const diem = Math.min(30, +(coCong + ut).toFixed(2)), lech = +(diem - c6).toFixed(2), nk = dl.toHop[t.c].slice(1);
     let luu = "";
     if (thi && "MN".includes(t.c[0])) {
@@ -43,7 +43,7 @@ if (fd) {
     if (nk) { $("lk1").textContent = NK[nk][0]; $("lk2").textContent = NK[nk][1]; doc("k1", NK[nk][0]); doc("k2", NK[nk][1]); }
     const cu = $("tn").value === "0", muc = (cu ? 0 : +$("kv").value) + +$("dt").value; $("kv").disabled = cu;
     $("gut").textContent = cu ? "Ưu tiên khu vực chỉ dành cho năm tốt nghiệp và một năm kế tiếp." : muc ? `Mức của bạn: ${vn(muc)} điểm. Từ 22,50 điểm trở lên, mức này giảm dần.` : "Khu vực tính theo trường THPT bạn học lâu nhất.";
-    const l = tinhDiem(dl, { pt, mon, cong: doc("cg", "", dl.cong), uuTien: muc, nangKhieu: [...NK.M, ...NK.N] });
+    const l = tinhDiem(dl, { pt, mon, cong: doc("cg", "", dl.cong), congThem: $("cn") ? doc("cn", "", dl.cong) : 0, uuTien: muc, nangKhieu: [...NK.M, ...NK.N] });
     const xanh = l.filter((x) => x.muc === "xanh2").length;
     $("dkq").textContent = l.length ? (xanh ? `${xanh} trong ${l.length} ngành: điểm của bạn hơn rõ mức chuẩn cũ` : `${l.length} ngành hợp tổ hợp của bạn`) : "Nhập điểm ít nhất 3 môn cùng tổ hợp";
     $("canh").hidden = !l.length;
