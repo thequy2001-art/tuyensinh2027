@@ -8,6 +8,10 @@ if (ly) fetch(ly.dataset.diaChi).then((r) => r.json()).then(({ tinh }) => {
 }).catch(() => {});
 $$("[data-tu-gui]").forEach((o) => o.addEventListener("change", () => { if (!o.files.length) return; const l = o.closest("label"); l.classList.add("dang"); l.querySelector("span").textContent = "Đang tải lên, bạn chờ một chút"; o.form.submit(); }));
 $$("[data-chep]").forEach((n) => n.addEventListener("click", async () => { try { await navigator.clipboard.writeText(n.dataset.chep); n.textContent = "Đã chép"; } catch { n.textContent = "Chưa chép được, hãy giữ để chọn"; } }));
+// Chọn hoặc bỏ cả nhóm cột khi xuất danh sách
+$$("[data-ca-nhom]").forEach((n) => n.addEventListener("click", () => { const o = [...n.closest("fieldset").querySelectorAll("input[type=checkbox]:not(:disabled)")], bat = o.some((x) => !x.checked); o.forEach((x) => { x.checked = bat; }); }));
+// Giấy báo trúng tuyển: giảm dần cỡ chữ cho tới khi vừa một trang A4 (296 mm)
+$$(".giaybao").forEach((g) => { g.classList.add("do"); for (let c = 12.5; c >= 8; c -= 0.25) { g.style.setProperty("--co", c + "pt"); if (g.scrollHeight <= 296 / 25.4 * 96) break; } g.classList.remove("do"); });
 $$("[data-in]").forEach((n) => n.addEventListener("click", () => print()));
 // Menu trên điện thoại
 $$(".mo").forEach((n) => n.addEventListener("click", () => n.setAttribute("aria-expanded", document.getElementById("menu").classList.toggle("ra"))));
